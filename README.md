@@ -2,6 +2,8 @@
 
 RunDog is a native macOS menu bar utility that shows a small running dog whose animation speed reflects current system load.
 
+The app is inspired by the playful menu bar activity concept popularised by RunCat, reworked here as an original dog-based macOS utility.
+
 The app is built with Swift, SwiftUI and AppKit only. It runs as a menu bar app, keeps the Dock clear, and uses a fixed-frame dog animation rendered at menu bar size with aspect ratio preserved.
 
 ## Features
