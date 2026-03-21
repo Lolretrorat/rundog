@@ -19,7 +19,7 @@ ZIP_PATH="$DIST_DIR/$ZIP_NAME"
 SHA_PATH="$DIST_DIR/$ZIP_NAME.sha256"
 
 rm -rf "$ARCHIVE_DIR" "$EXPORT_DIR"
-mkdir -p "$BUILD_DIR" "$DIST_DIR"
+mkdir -p "$BUILD_DIR" "$EXPORT_DIR" "$DIST_DIR"
 
 echo "Building $SCHEME $VERSION"
 
