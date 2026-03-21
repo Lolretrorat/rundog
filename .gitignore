@@ -3,3 +3,7 @@
 RunDog.xcodeproj/xcuserdata/
 RunDog.xcodeproj/project.xcworkspace/xcuserdata/
 RunDog.xcodeproj/project.xcworkspace/
+
+# Build artefacts
+dist/
+build/
