@@ -1,6 +1,6 @@
 cask "rundog" do
-  version "1.0"
-  sha256 "c7ba0f3a1b2d4b243fe95505f2e77d44334b6b2b637abc0ac66aad1916c301de"
+  version "1.0.1"
+  sha256 "c18f08c2f54cb640c17b79c244849f85455cba31a66ea017de37539d1ae2b547"
 
   url "https://github.com/soobin93/rundog/releases/download/v#{version}/RunDog-#{version}.zip"
   name "RunDog"

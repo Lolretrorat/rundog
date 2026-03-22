@@ -18,18 +18,34 @@ ZIP_NAME="RunDog-${VERSION}.zip"
 ZIP_PATH="$DIST_DIR/$ZIP_NAME"
 SHA_PATH="$DIST_DIR/$ZIP_NAME.sha256"
 
+XCODEBUILD_ARGS=(
+  -project "$PROJECT_PATH"
+  -scheme "$SCHEME"
+  -configuration "$CONFIGURATION"
+  -destination "platform=macOS"
+  -archivePath "$ARCHIVE_DIR"
+  archive
+)
+
+if [[ -n "${DEVELOPMENT_TEAM:-}" ]]; then
+  XCODEBUILD_ARGS+=(
+    DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM"
+  )
+fi
+
+if [[ -n "${CODE_SIGN_IDENTITY:-}" ]]; then
+  XCODEBUILD_ARGS+=(
+    CODE_SIGN_STYLE=Manual
+    CODE_SIGN_IDENTITY="$CODE_SIGN_IDENTITY"
+  )
+fi
+
 rm -rf "$ARCHIVE_DIR" "$EXPORT_DIR"
 mkdir -p "$BUILD_DIR" "$EXPORT_DIR" "$DIST_DIR"
 
 echo "Building $SCHEME $VERSION"
 
-xcodebuild \
-  -project "$PROJECT_PATH" \
-  -scheme "$SCHEME" \
-  -configuration "$CONFIGURATION" \
-  -destination "platform=macOS" \
-  -archivePath "$ARCHIVE_DIR" \
-  archive
+xcodebuild "${XCODEBUILD_ARGS[@]}"
 
 cp -R "$ARCHIVE_DIR/Products/Applications/RunDog.app" "$APP_PATH"
 
