@@ -91,11 +91,16 @@ final class StatusBarController: NSObject {
         currentSnapshot = snapshot
 
         let animationSnapshot = animationController.update(snapshot: snapshot)
-        appendHistoryValue(animationSnapshot.smoothedLoadPercent, to: &cpuHistory)
+
+        if let cpuPercent = snapshot.cpu.totalPercent {
+            appendHistoryValue(cpuPercent, to: &cpuHistory)
+        }
 
         if let used = snapshot.memory.usedBytes, snapshot.memory.totalBytes > 0 {
             let ratio = (Double(used) / Double(snapshot.memory.totalBytes)) * 100
             appendHistoryValue(ratio, to: &memoryHistory)
+        } else if let pressure = snapshot.memory.pressurePercent {
+            appendHistoryValue(pressure, to: &memoryHistory)
         }
 
         let networkMagnitude = Double((snapshot.network.uploadBytesPerSecond ?? 0) + (snapshot.network.downloadBytesPerSecond ?? 0))

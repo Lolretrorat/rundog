@@ -63,11 +63,11 @@ struct DashboardView: View {
     private var mainPanel: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let cpuSection {
-                DashboardSection(title: "CPU", icon: "cpu", rows: cpuSection.rows, headline: cpuSection.headline, sparkline: viewModel.cpuHistory)
+                DashboardSection(title: "CPU", icon: "cpu", rows: cpuSection.rows, headline: cpuSection.headline, sparkline: viewModel.cpuHistory, sparklineScale: .bounded(min: 0, max: 100))
             }
 
             if let memorySection {
-                DashboardSection(title: "Memory", icon: "memorychip", rows: memorySection.rows, headline: memorySection.headline, sparkline: viewModel.memoryHistory)
+                DashboardSection(title: "Memory", icon: "memorychip", rows: memorySection.rows, headline: memorySection.headline, sparkline: viewModel.memoryHistory, sparklineScale: .adaptive(minRange: 4))
             }
 
             if let storageSection {
@@ -79,7 +79,7 @@ struct DashboardView: View {
             }
 
             if let networkSection {
-                DashboardSection(title: "Network", icon: "network", rows: networkSection.rows, headline: networkSection.headline, sparkline: viewModel.networkHistory, showsDivider: false)
+                DashboardSection(title: "Network", icon: "network", rows: networkSection.rows, headline: networkSection.headline, sparkline: viewModel.networkHistory, sparklineScale: .adaptive(minRange: 1024), showsDivider: false)
             }
 
             footerActions
@@ -194,6 +194,7 @@ private struct DashboardSection: View {
     let rows: [MetricRow]
     let headline: String
     var sparkline: [Double] = []
+    var sparklineScale: SparklineScale = .adaptive(minRange: 1)
     var showsDivider: Bool = true
 
     private let verticalSpacing: CGFloat = 5
@@ -227,7 +228,7 @@ private struct DashboardSection: View {
             }
 
             if sparkline.count > 1 {
-                SparklineView(values: sparkline)
+                SparklineView(values: sparkline, scaleMode: sparklineScale)
                     .frame(height: 16)
                     .padding(.top, 2)
             }
@@ -270,8 +271,14 @@ private struct FooterButton: View {
     }
 }
 
+private enum SparklineScale {
+    case adaptive(minRange: Double)
+    case bounded(min: Double, max: Double)
+}
+
 private struct SparklineView: View {
     let values: [Double]
+    let scaleMode: SparklineScale
 
     var body: some View {
         GeometryReader { geometry in
@@ -290,12 +297,30 @@ private struct SparklineView: View {
 
     private func normalisedPoints(in size: CGSize) -> [CGPoint] {
         guard values.count > 1 else { return [] }
-        let maxValue = max(values.max() ?? 1, 1)
+        let minValue: Double
+        let maxValue: Double
+
+        switch scaleMode {
+        case let .adaptive(minRange):
+            let currentMin = values.min() ?? 0
+            let currentMax = values.max() ?? 1
+            let currentMid = (currentMin + currentMax) / 2.0
+            let halfRange = max((currentMax - currentMin) / 2.0, minRange / 2.0)
+            minValue = currentMid - halfRange
+            maxValue = currentMid + halfRange
+        case let .bounded(min, max):
+            minValue = min
+            maxValue = max
+        }
+
+        let range = max(maxValue - minValue, 1)
         let step = size.width / CGFloat(max(values.count - 1, 1))
 
         return values.enumerated().map { index, value in
             let x = CGFloat(index) * step
-            let y = size.height - (CGFloat(value / maxValue) * size.height)
+            let clamped = min(max(value, minValue), maxValue)
+            let normalised = (clamped - minValue) / range
+            let y = size.height - (CGFloat(normalised) * size.height)
             return CGPoint(x: x, y: y)
         }
     }
